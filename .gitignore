@@ -47,7 +47,8 @@ cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
-Makefile
+# (no 'Makefile' here: it would hide firmware/mega/Makefile; CMake's own
+#  Makefiles only appear in build folders, which are ignored above)
 install_manifest.txt
 compile_commands.json
 

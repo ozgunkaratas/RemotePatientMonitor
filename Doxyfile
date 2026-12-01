@@ -40,9 +40,11 @@ EXTRACT_STATIC         = YES
 EXTRACT_ANON_NSPACES   = YES
 WARN_NO_PARAMDOC       = YES
 
-# Parse both sides of `#ifdef _WIN32`, so the Linux and the Windows serial
-# port code both appear.
-ENABLE_PREPROCESSING   = NO
+# Preprocessing stays on so documented macros appear. RPM_DOXYGEN is defined
+# only for Doxygen: the platform guards accept it, so both the Linux and the
+# Windows serial port code are documented. Compilers never define it.
+ENABLE_PREPROCESSING   = YES
+PREDEFINED             = RPM_DOXYGEN
 
 #---------------------------------------------------------------------------
 # Source browsing and cross-references

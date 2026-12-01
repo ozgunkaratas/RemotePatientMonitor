@@ -35,8 +35,8 @@ public:
     explicit LineAssembler(std::size_t max_line = 256) : max_line_(max_line) {}
 
     /**
-     * @brief Feeds bytes and returns every line completed by them, without the '\n', 
-     * trailing \r is skipped as well, too long lines are discarded
+     * @brief Feeds bytes and returns every line completed by them, without the `\n`,
+     * trailing `\r` is skipped as well, too long lines are discarded
      * 
      * @param bytes bytes to be processed
      */
@@ -105,9 +105,9 @@ public:
     /**
      * @brief Returns last gap
      * 
-     * @return last_gap
+     * @return lastGap
      */
-    std::uint32_t last_gap() const noexcept { 
+    std::uint32_t lastGap() const noexcept { 
         return last_gap_; 
     }
 

@@ -16,25 +16,25 @@ namespace rpm::app {
 
 std::atomic<bool> g_stop{false};
 
-extern "C" void on_signal(int) { g_stop.store(true); }
+extern "C" void onSignal(int) { g_stop.store(true); }
 
 #ifdef _WIN32
 constexpr const char* kDefaultDevice = "COM3";  // see Device Manager > Ports (COM & LPT)
 
-void install_signal_handlers()
+void installSignalHandlers()
 {
     // The CRT maps Ctrl-C and Ctrl-Break to SIGINT. The read loop wakes up at
     // least every 100 ms, so the flag is noticed quickly.
-    std::signal(SIGINT, on_signal);
-    std::signal(SIGTERM, on_signal);
+    std::signal(SIGINT, onSignal);
+    std::signal(SIGTERM, onSignal);
 }
 #else
 constexpr const char* kDefaultDevice = "/dev/mega";
 
-void install_signal_handlers()
+void installSignalHandlers()
 {
     struct sigaction sa{};
-    sa.sa_handler = on_signal;
+    sa.sa_handler = onSignal;
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = 0;  // no SA_RESTART: poll() returns EINTR so we notice Ctrl-C at once
     sigaction(SIGINT, &sa, nullptr);
@@ -42,7 +42,7 @@ void install_signal_handlers()
 }
 #endif
 
-double seconds_since(std::chrono::steady_clock::time_point start)
+double secondsSince(std::chrono::steady_clock::time_point start)
 {
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 }
@@ -64,14 +64,14 @@ int main(int argc, char** argv)
     const std::string device = argc > 1 ? argv[1] : rpm::app::kDefaultDevice;
     const std::uint32_t baud = argc > 2 ? static_cast<std::uint32_t>(std::stoul(argv[2])) : 115200U;
 
-    rpm::app::install_signal_handlers();
+    rpm::app::installSignalHandlers();
 
     try {
         rpm::SerialPort port(device, baud);
         std::printf("[rpm_gateway] opened %s at %u baud\n", device.c_str(), baud);
         std::printf("[rpm_gateway] waiting for the first heartbeat "
                     "(the Mega resets when the port opens)\n");
-        port.flush_input();
+        port.flushInput();
 
         const auto start = std::chrono::steady_clock::now();
         auto last_rx = start;
@@ -83,7 +83,7 @@ int main(int argc, char** argv)
         std::array<std::uint8_t, 512> buf{};
 
         while (!rpm::app::g_stop.load()) {
-            const std::size_t n = port.read_some(buf, 100);
+            const std::size_t n = port.readSome(buf, 100);
 
             for (const auto& line :
                  assembler.feed(std::string_view(reinterpret_cast<const char*>(buf.data()), n))) {
@@ -91,7 +91,7 @@ int main(int argc, char** argv)
                 if (!hb) {
                     // SYS-023: ignore anything before the first valid heartbeat.
                     if (link_up) {
-                        std::printf("[%9.3f s] ?? %s\n", rpm::app::seconds_since(start),
+                        std::printf("[%9.3f s] ?? %s\n", rpm::app::secondsSince(start),
                                     line.c_str());
                     }
                     continue;
@@ -99,7 +99,7 @@ int main(int argc, char** argv)
 
                 last_rx = std::chrono::steady_clock::now();
                 if (link_lost_reported) {
-                    std::printf("[%9.3f s] link restored\n", rpm::app::seconds_since(start));
+                    std::printf("[%9.3f s] link restored\n", rpm::app::secondsSince(start));
                     link_lost_reported = false;
                 }
                 link_up = true;
@@ -108,28 +108,28 @@ int main(int argc, char** argv)
                 switch (tracker.update(hb->seq)) {
                 case Ev::Gap:
                     std::printf("[%9.3f s] WARNING: %u heartbeat(s) lost before seq=%u\n",
-                                rpm::app::seconds_since(start), tracker.last_gap(), hb->seq);
+                                rpm::app::secondsSince(start), tracker.lastGap(), hb->seq);
                     break;
                 case Ev::Reset:
                     std::printf("[%9.3f s] WARNING: Mega restarted (seq back to 0)\n",
-                                rpm::app::seconds_since(start));
+                                rpm::app::secondsSince(start));
                     break;
                 case Ev::Duplicate:
                     std::printf("[%9.3f s] WARNING: duplicate or old seq=%u\n",
-                                rpm::app::seconds_since(start), hb->seq);
+                                rpm::app::secondsSince(start), hb->seq);
                     break;
                 case Ev::First:
                 case Ev::InOrder:
                     break;
                 }
-                std::printf("[%9.3f s] %s\n", rpm::app::seconds_since(start), line.c_str());
+                std::printf("[%9.3f s] %s\n", rpm::app::secondsSince(start), line.c_str());
             }
 
             const auto silence = std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::steady_clock::now() - last_rx);
             if (link_up && !link_lost_reported && silence.count() > rpm::app::kHeartbeatTimeoutMs) {
                 std::printf("[%9.3f s] WARNING: no heartbeat for %lld ms (link lost)\n",
-                            rpm::app::seconds_since(start),
+                            rpm::app::secondsSince(start),
                             static_cast<long long>(silence.count()));
                 link_lost_reported = true;
             }
@@ -137,7 +137,7 @@ int main(int argc, char** argv)
         }
 
         std::printf("\n[rpm_gateway] summary after %.1f s: received=%llu lost=%llu resets=%llu\n",
-                    rpm::app::seconds_since(start),
+                    rpm::app::secondsSince(start),
                     static_cast<unsigned long long>(tracker.received()),
                     static_cast<unsigned long long>(tracker.lost()),
                     static_cast<unsigned long long>(tracker.resets()));

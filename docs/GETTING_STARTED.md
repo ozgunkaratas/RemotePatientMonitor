@@ -431,6 +431,10 @@ Helpers used by only one `.cpp` file go in `namespace rpm::detail`, not in an
 anonymous namespace: Doxygen gets the call graphs of anonymous-namespace
 functions wrong.
 
+C++ functions and methods are named in camelCase (`parseHeartbeat()`,
+`SerialPort::readSome()`). The C code in `protocol/` and `firmware/` keeps
+snake_case with its module prefix (`rpm_crc16()`, `uart_write()`).
+
 ## 7. Where to go next
 
 - `Docs.pdf`: the full project documentation: architecture, protocol, alarm

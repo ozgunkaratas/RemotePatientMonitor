@@ -40,12 +40,12 @@ public:
      * 
      * @return Number of bytes read, 0 on timeout. Throws on I/O errors
      */
-    std::size_t read_some(std::span<std::uint8_t> buffer, int timeout_ms);
+    std::size_t readSome(std::span<std::uint8_t> buffer, int timeout_ms);
 
     /**
      * @brief Drops anything already queued in the OS input buffer
      */
-    void flush_input();
+    void flushInput();
 
     /**
      * @brief deliver Path value of the SerialPort object
@@ -64,21 +64,22 @@ private:
     /** Path value */
     std::string path_;
 
-#ifdef _WIN32
+#if defined(_WIN32) || defined(RPM_DOXYGEN)  // RPM_DOXYGEN: documentation only
 
     /**
      * @brief Sets the read timeout for the serial port. 
      * 
      * @param timeout_ms Timeout in milliseconds. 
      */
-    void set_read_timeout(int timeout_ms);
+    void setReadTimeout(int timeout_ms);
 
     /** Windows handle for the serial port. */
     void* handle_ = nullptr;
 
     /** Hard coded timeout value */
     int timeout_ms_ = -1;   
-#else
+#endif
+#if !defined(_WIN32) || defined(RPM_DOXYGEN)
     int fd_ = -1;
 #endif
 };

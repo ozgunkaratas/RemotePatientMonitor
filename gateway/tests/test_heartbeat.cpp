@@ -84,7 +84,7 @@ void trackerClassifiesSequences()
     CHECK(t.update(5) == Ev::First);
     CHECK(t.update(6) == Ev::InOrder);
     CHECK(t.update(9) == Ev::Gap);
-    CHECK(t.last_gap() == 2U);
+    CHECK(t.lastGap() == 2U);
     CHECK(t.update(9) == Ev::Duplicate);
     CHECK(t.update(7) == Ev::Duplicate);
     CHECK(t.update(10) == Ev::InOrder);  // duplicates did not rewind the tracker

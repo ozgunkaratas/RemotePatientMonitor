@@ -1,5 +1,5 @@
 // Linux / POSIX implementation (termios). The Windows one is serial_port_win32.cpp.
-#ifndef _WIN32
+#if !defined(_WIN32) || defined(RPM_DOXYGEN)  // RPM_DOXYGEN: documentation only
 
 #include "serial_port.hpp"
 
@@ -19,12 +19,12 @@ namespace rpm {
 /// File-local helpers (a named namespace keeps Doxygen's call graphs correct).
 namespace detail {
 
-[[noreturn]] void throw_errno(const std::string& what)
+[[noreturn]] void throwErrno(const std::string& what)
 {
     throw std::system_error(errno, std::generic_category(), what);
 }
 
-speed_t to_speed(std::uint32_t baud)
+speed_t toSpeed(std::uint32_t baud)
 {
     switch (baud) {
     case 9600: return B9600;
@@ -49,7 +49,7 @@ SerialPort::SerialPort(const std::string& path, std::uint32_t baud) : path_(path
 {
     fd_ = ::open(path.c_str(), O_RDWR | O_NOCTTY | O_CLOEXEC);
     if (fd_ < 0) {
-        detail::throw_errno("open " + path);
+        detail::throwErrno("open " + path);
     }
 
     termios tio{};
@@ -57,7 +57,7 @@ SerialPort::SerialPort(const std::string& path, std::uint32_t baud) : path_(path
         const int err = errno;
         close();
         errno = err;
-        detail::throw_errno("tcgetattr " + path);
+        detail::throwErrno("tcgetattr " + path);
     }
 
     ::cfmakeraw(&tio);              // no line editing, no echo, no CR/LF translation
@@ -66,7 +66,7 @@ SerialPort::SerialPort(const std::string& path, std::uint32_t baud) : path_(path
     tio.c_cc[VMIN] = 0;             // poll() does the waiting
     tio.c_cc[VTIME] = 0;
 
-    const speed_t speed = detail::to_speed(baud);
+    const speed_t speed = detail::toSpeed(baud);
     ::cfsetispeed(&tio, speed);
     ::cfsetospeed(&tio, speed);
 
@@ -74,7 +74,7 @@ SerialPort::SerialPort(const std::string& path, std::uint32_t baud) : path_(path
         const int err = errno;
         close();
         errno = err;
-        detail::throw_errno("tcsetattr " + path);
+        detail::throwErrno("tcsetattr " + path);
     }
 }
 
@@ -95,7 +95,7 @@ SerialPort& SerialPort::operator=(SerialPort&& other) noexcept
     return *this;
 }
 
-std::size_t SerialPort::read_some(std::span<std::uint8_t> buffer, int timeout_ms)
+std::size_t SerialPort::readSome(std::span<std::uint8_t> buffer, int timeout_ms)
 {
     pollfd pfd{fd_, POLLIN, 0};
     const int ready = ::poll(&pfd, 1, timeout_ms);
@@ -103,7 +103,7 @@ std::size_t SerialPort::read_some(std::span<std::uint8_t> buffer, int timeout_ms
         if (errno == EINTR) {
             return 0;  // a signal (e.g. Ctrl-C) woke us; let the caller check its flag
         }
-        detail::throw_errno("poll " + path_);
+        detail::throwErrno("poll " + path_);
     }
     if (ready == 0) {
         return 0;
@@ -117,7 +117,7 @@ std::size_t SerialPort::read_some(std::span<std::uint8_t> buffer, int timeout_ms
         if (errno == EINTR || errno == EAGAIN) {
             return 0;
         }
-        detail::throw_errno("read " + path_);
+        detail::throwErrno("read " + path_);
     }
     if (n == 0) {
         throw std::runtime_error(path_ + ": device disconnected");
@@ -125,7 +125,7 @@ std::size_t SerialPort::read_some(std::span<std::uint8_t> buffer, int timeout_ms
     return static_cast<std::size_t>(n);
 }
 
-void SerialPort::flush_input() { ::tcflush(fd_, TCIFLUSH); }
+void SerialPort::flushInput() { ::tcflush(fd_, TCIFLUSH); }
 
 void SerialPort::close() noexcept
 {
@@ -137,4 +137,4 @@ void SerialPort::close() noexcept
 
 } // namespace rpm
 
-#endif // !_WIN32
+#endif // !_WIN32 || RPM_DOXYGEN

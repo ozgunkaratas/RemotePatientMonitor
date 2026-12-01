@@ -1,0 +1,25 @@
+{
+    "configurations": [
+        {
+            // Firmware (any file under a Makefile with CC := avr-gcc, i.e. firmware/mega)
+            // gets avr-gcc settings from the local "RPM AVR IntelliSense" extension
+            // in tools/vscode-avr-intellisense, which reads MCU/F_CPU/-std/-I from
+            // that Makefile. Install once:
+            //   python tools/vscode-avr-intellisense/package_vsix.py
+            //   code --install-extension tools/vscode-avr-intellisense/build/avr-intellisense.vsix
+            // and get avr-gcc with: arduino-cli core install arduino:avr
+            //
+            // Every other file (gateway C++20, protocol C11) uses the settings below
+            // with the host compiler cpptools detects (MSVC on Windows).
+            "name": "RPM",
+            "configurationProvider": "rpm-local.avr-intellisense",
+            "includePath": [
+                "${workspaceFolder}/gateway/src",
+                "${workspaceFolder}/protocol/include"
+            ],
+            "cStandard": "c11",
+            "cppStandard": "c++20"
+        }
+    ],
+    "version": 4
+}

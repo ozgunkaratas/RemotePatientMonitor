@@ -24,16 +24,22 @@
 #define LED_PORT PORTB
 #define LED_BIT PB7
 
+/**
+ * @brief Sends Heartbeat signal via uart_write
+ * 
+ * @param seq The current sequence of the heartbeat
+ * @param uptime_ms Duration of given sequence
+ */
 static void send_heartbeat(uint32_t seq, uint32_t uptime_ms)
 {
-    char line[64];
-    char num[11];
+    char    line[64];
+    char    num[11];
     uint8_t n = 0;
 
     /* Build the line by hand: printf would pull in several kB of code. */
     const char *parts[] = {"HB seq=", NULL, " uptime_ms=", NULL, " drop=", NULL, "\n"};
-    uint32_t values[] = {seq, uptime_ms, uart_tx_dropped()};
-    uint8_t v = 0;
+    uint32_t   values[] = {seq, uptime_ms, uart_tx_dropped()};
+    uint8_t    v        = 0;
 
     for (uint8_t p = 0; p < sizeof parts / sizeof parts[0]; ++p) {
         const char *s = parts[p];
@@ -45,6 +51,7 @@ static void send_heartbeat(uint32_t seq, uint32_t uptime_ms)
             line[n++] = *s++;
         }
     }
+
     uart_write((const uint8_t *)line, n);
 }
 
@@ -56,8 +63,8 @@ int main(void)
     uart_init(BAUD);
     sei();
 
-    uint32_t seq = 0;
-    uint32_t next_hb = 0;
+    uint32_t seq        = 0;
+    uint32_t next_hb    = 0;
     uint32_t next_blink = 0;
 
     for (;;) {

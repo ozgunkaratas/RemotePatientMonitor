@@ -1,0 +1,31 @@
+{
+    "name": "avr-intellisense",
+    "displayName": "RPM AVR IntelliSense",
+    "description": "Gives files under an avr-gcc Makefile (firmware/mega) avr-gcc IntelliSense; everything else keeps the host compiler.",
+    "publisher": "rpm-local",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+        "vscode": "^1.80.0"
+    },
+    "categories": ["Other"],
+    "extensionDependencies": ["ms-vscode.cpptools"],
+    "activationEvents": [
+        "onLanguage:c",
+        "onLanguage:cpp",
+        "workspaceContains:**/Makefile"
+    ],
+    "main": "./extension.js",
+    "contributes": {
+        "configuration": {
+            "title": "RPM AVR IntelliSense",
+            "properties": {
+                "rpmAvr.compilerPath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Full path to avr-gcc. Empty: auto-detect (Arduino AVR core, then PATH)."
+                }
+            }
+        }
+    }
+}

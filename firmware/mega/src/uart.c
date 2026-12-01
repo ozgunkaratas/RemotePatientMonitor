@@ -8,21 +8,21 @@
 #define TX_BUF_SIZE 256U /* power of two */
 #define TX_MASK (TX_BUF_SIZE - 1U)
 
-static uint8_t s_tx_buf[TX_BUF_SIZE];
-static volatile uint8_t s_head; /* written by main loop */
-static volatile uint8_t s_tail; /* written by ISR */
+static uint8_t           s_tx_buf[TX_BUF_SIZE];
+static volatile uint8_t  s_head; /* written by main loop */
+static volatile uint8_t  s_tail; /* written by ISR */
 static volatile uint16_t s_dropped;
 
 void uart_init(uint32_t baud)
 {
     /* Double-speed mode gives the smallest error at 115200 on a 16 MHz clock
      * (UBRR = 16 -> 117647 baud, +2.1 %), the same setting the Arduino core uses. */
-    UCSR0A = (1 << U2X0);
+    UCSR0A        = (1 << U2X0);
     uint16_t ubrr = (uint16_t)((F_CPU / (8UL * baud)) - 1UL);
-    UBRR0H = (uint8_t)(ubrr >> 8);
-    UBRR0L = (uint8_t)ubrr;
-    UCSR0B = (1 << TXEN0) | (1 << RXEN0);
-    UCSR0C = (1 << UCSZ01) | (1 << UCSZ00); /* 8 data bits, no parity, 1 stop */
+    UBRR0H        = (uint8_t)(ubrr >> 8);
+    UBRR0L        = (uint8_t)ubrr;
+    UCSR0B        = (1 << TXEN0) | (1 << RXEN0);
+    UCSR0C        = (1 << UCSZ01) | (1 << UCSZ00); /* 8 data bits, no parity, 1 stop */
 }
 
 static uint8_t free_space(void)

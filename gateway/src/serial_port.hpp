@@ -7,12 +7,22 @@
 
 namespace rpm {
 
-// Raw 8N1 serial port. Owns the OS handle.
-//   Linux:   serial_port.cpp        (termios), path like "/dev/mega" or "/dev/ttyACM0"
-//   Windows: serial_port_win32.cpp  (Win32 COM API), path like "COM3"
+/**
+ * @brief SerialPort class for handling serial communication
+ * Raw 8N1 serial port. Owns the OS handle.
+ * Linux:   serial_port.cpp        (termios), path like "/dev/mega" or "/dev/ttyACM0"
+ * Windows: serial_port_win32.cpp  (Win32 COM API), path like "COM3"
+ */
 class SerialPort {
 public:
+
+    /** @brief Constructs a SerialPort object
+     * 
+     * @param path Path to the serial port device
+     * @param baud Baud rate for the serial communication
+     */
     SerialPort(const std::string& path, std::uint32_t baud);
+    
     ~SerialPort();
 
     SerialPort(const SerialPort&) = delete;
@@ -20,25 +30,54 @@ public:
     SerialPort(SerialPort&& other) noexcept;
     SerialPort& operator=(SerialPort&& other) noexcept;
 
-    // Waits up to timeout_ms for data, then reads what is available.
-    // Returns the number of bytes read, 0 on timeout. Throws on I/O errors
-    // (for example when the Mega is unplugged).
+
+
+    /**
+     * @brief Reads bytes from the serial port into the provided buffer
+     * 
+     * @param buffer Buffer to read bytes into
+     * @param timeout_ms Timeout in milliseconds to wait for data
+     * 
+     * @return Number of bytes read, 0 on timeout. Throws on I/O errors
+     */
     std::size_t read_some(std::span<std::uint8_t> buffer, int timeout_ms);
 
-    // Drops anything already queued in the OS input buffer.
+    /**
+     * @brief Drops anything already queued in the OS input buffer
+     */
     void flush_input();
 
+    /**
+     * @brief deliver Path value of the SerialPort object
+     * 
+     * @return path value in std::string format
+     */
     [[nodiscard]] const std::string& path() const noexcept { return path_; }
 
 private:
+
+    /**
+     * @brief Closes the serial port if open. Safe to call multiple times.
+    */
     void close() noexcept;
 
+    /** Path value */
     std::string path_;
+
 #ifdef _WIN32
+
+    /**
+     * @brief Sets the read timeout for the serial port. 
+     * 
+     * @param timeout_ms Timeout in milliseconds. 
+     */
     void set_read_timeout(int timeout_ms);
 
-    void* handle_ = nullptr;  // HANDLE; nullptr when closed
-    int timeout_ms_ = -1;     // timeout currently programmed into the port
+    /** Windows handle for the serial port. */
+    void* handle_ = nullptr;
+
+    /** Hard coded timeout value */
+    int timeout_ms_ = -1;   
 #else
     int fd_ = -1;
 #endif

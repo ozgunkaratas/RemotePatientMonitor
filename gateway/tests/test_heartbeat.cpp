@@ -7,7 +7,7 @@
 
 #include "heartbeat.hpp"
 
-/// Unit tests for heartbeat.hpp (a named namespace keeps Doxygen's call graphs correct).
+
 namespace rpm::tests {
 
 int g_failures = 0;
@@ -21,28 +21,37 @@ int g_failures = 0;
         }                                                                        \
     } while (0)
 
-void parse_valid_line()
+/**
+ * @brief Test checks if heartbeat line has all constituent parts
+ */   
+void parseValidLine()
 {
-    const auto hb = rpm::parse_heartbeat("HB seq=42 uptime_ms=4200 drop=0");
+    const auto hb = rpm::parseHeartbeat("HB seq=42 uptime_ms=4200 drop=0");
     CHECK(hb.has_value());
     CHECK(hb->seq == 42U);
     CHECK(hb->uptime_ms == 4200U);
     CHECK(hb->tx_dropped == 0U);
 }
 
-void parse_rejects_malformed_lines()
+/**
+ * @brief Test checks whether heartbeat line is malformed or not 
+ */
+void parseRejectsMalformedLines()
 {
-    CHECK(!rpm::parse_heartbeat(""));
-    CHECK(!rpm::parse_heartbeat("HB"));
-    CHECK(!rpm::parse_heartbeat("seq=1 uptime_ms=2 drop=0"));         // no prefix
-    CHECK(!rpm::parse_heartbeat("HB seq=1 uptime_ms=2"));             // missing field
-    CHECK(!rpm::parse_heartbeat("HB seq=x uptime_ms=2 drop=0"));      // not a number
-    CHECK(!rpm::parse_heartbeat("HB seq=1 uptime_ms=2 drop=0 junk")); // trailing data
-    CHECK(!rpm::parse_heartbeat("HB seq=99999999999 uptime_ms=2 drop=0")); // overflow
-    CHECK(!rpm::parse_heartbeat("me=12 uptime_ms=4200 drop=0"));      // half line after reset
+    CHECK(!rpm::parseHeartbeat(""));
+    CHECK(!rpm::parseHeartbeat("HB"));
+    CHECK(!rpm::parseHeartbeat("seq=1 uptime_ms=2 drop=0"));         // no prefix
+    CHECK(!rpm::parseHeartbeat("HB seq=1 uptime_ms=2"));             // missing field
+    CHECK(!rpm::parseHeartbeat("HB seq=x uptime_ms=2 drop=0"));      // not a number
+    CHECK(!rpm::parseHeartbeat("HB seq=1 uptime_ms=2 drop=0 junk")); // trailing data
+    CHECK(!rpm::parseHeartbeat("HB seq=99999999999 uptime_ms=2 drop=0")); // overflow
+    CHECK(!rpm::parseHeartbeat("me=12 uptime_ms=4200 drop=0"));      // half line after reset
 }
 
-void assembler_handles_any_chunking()
+/**
+ * @brief assembler checks for various placements
+ */
+void assemblerHandlesAnyChunking()
 {
     rpm::LineAssembler a;
     CHECK(a.feed("HB seq=1 up").empty());
@@ -54,7 +63,10 @@ void assembler_handles_any_chunking()
     CHECK(rest.size() == 1U && rest.at(0) == "HB seq=3 uptime_ms=300 drop=0");
 }
 
-void assembler_discards_overlong_lines()
+/**
+ * @brief assembler checks if line is too long
+ */
+void assemblerDiscardsOverlongLines()
 {
     rpm::LineAssembler a(8);
     const auto lines = a.feed("0123456789ABCDEF\nshort\n");
@@ -62,7 +74,10 @@ void assembler_discards_overlong_lines()
     CHECK(lines.at(0) == "short");
 }
 
-void tracker_classifies_sequences()
+/**
+ * @brief Sequences are being tested
+ */
+void trackerClassifiesSequences()
 {
     using Ev = rpm::SequenceTracker::Event;
     rpm::SequenceTracker t;
@@ -82,13 +97,16 @@ void tracker_classifies_sequences()
 
 } // namespace rpm::tests
 
+/**
+ * @brief Unit tests for heartbeat.hpp
+ */
 int main()
 {
-    rpm::tests::parse_valid_line();
-    rpm::tests::parse_rejects_malformed_lines();
-    rpm::tests::assembler_handles_any_chunking();
-    rpm::tests::assembler_discards_overlong_lines();
-    rpm::tests::tracker_classifies_sequences();
+    rpm::tests::parseValidLine();
+    rpm::tests::parseRejectsMalformedLines();
+    rpm::tests::assemblerHandlesAnyChunking();
+    rpm::tests::assemblerDiscardsOverlongLines();
+    rpm::tests::trackerClassifiesSequences();
 
     if (rpm::tests::g_failures != 0) {
         std::fprintf(stderr, "%d check(s) failed\n", rpm::tests::g_failures);

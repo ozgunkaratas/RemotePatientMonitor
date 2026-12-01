@@ -6,9 +6,9 @@ size_t rpm_cobs_encode(const uint8_t *in, size_t len, uint8_t *out, size_t out_c
         return 0;
     }
 
-    size_t code_pos = 0; /* where the current block's length code goes */
-    size_t write = 1;
-    uint8_t code = 1;    /* distance to the next zero (or block end) */
+    size_t  code_pos = 0;    /* where the current block's length code goes */
+    size_t  write    = 1;
+    uint8_t code     = 1;    /* distance to the next zero (or block end) */
 
     for (size_t i = 0; i < len; ++i) {
         if (in[i] == 0U) {
@@ -34,7 +34,7 @@ size_t rpm_cobs_encode(const uint8_t *in, size_t len, uint8_t *out, size_t out_c
 
 size_t rpm_cobs_decode(const uint8_t *in, size_t len, uint8_t *out, size_t out_cap)
 {
-    size_t read = 0;
+    size_t read  = 0;
     size_t write = 0;
 
     while (read < len) {

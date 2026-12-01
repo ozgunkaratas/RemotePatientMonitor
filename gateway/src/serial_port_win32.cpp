@@ -71,21 +71,21 @@ SerialPort::SerialPort(const std::string& path, std::uint32_t baud) : path_(path
         detail::throw_win32(err, "GetCommState " + path);
     }
 
-    dcb.BaudRate = baud;  // Windows accepts any rate the driver supports
-    dcb.ByteSize = 8;
-    dcb.Parity = NOPARITY;
-    dcb.StopBits = ONESTOPBIT;
-    dcb.fBinary = TRUE;
-    dcb.fParity = FALSE;
-    dcb.fOutxCtsFlow = FALSE;            // no hardware flow control
-    dcb.fOutxDsrFlow = FALSE;
+    dcb.BaudRate        = baud;                 // Windows accepts any rate the driver supports
+    dcb.ByteSize        = 8;
+    dcb.Parity          = NOPARITY;
+    dcb.StopBits        = ONESTOPBIT;
+    dcb.fBinary         = TRUE;
+    dcb.fParity         = FALSE;
+    dcb.fOutxCtsFlow    = FALSE;                // no hardware flow control
+    dcb.fOutxDsrFlow    = FALSE;
     dcb.fDsrSensitivity = FALSE;
-    dcb.fOutX = FALSE;                   // no XON/XOFF
-    dcb.fInX = FALSE;
-    dcb.fNull = FALSE;
-    dcb.fAbortOnError = FALSE;
-    dcb.fDtrControl = DTR_CONTROL_ENABLE;  // raising DTR resets the Mega, as on Linux
-    dcb.fRtsControl = RTS_CONTROL_ENABLE;
+    dcb.fOutX           = FALSE;                // no XON/XOFF
+    dcb.fInX            = FALSE;
+    dcb.fNull           = FALSE;
+    dcb.fAbortOnError   = FALSE;
+    dcb.fDtrControl     = DTR_CONTROL_ENABLE;  // raising DTR resets the Mega, as on Linux
+    dcb.fRtsControl     = RTS_CONTROL_ENABLE;
 
     if (!::SetCommState(h, &dcb)) {
         const DWORD err = ::GetLastError();

@@ -1,12 +1,3 @@
-// rpm_gateway — phase 0
-//
-// Opens the Mega's serial port, waits for the first heartbeat (the Mega resets
-// when the port opens), then prints every heartbeat with the gateway's own
-// timestamp and warns about lost or repeated ones. Ctrl-C prints a summary.
-//
-// Usage: rpm_gateway [device] [baud]
-//   defaults: /dev/mega 115200 on Linux, COM3 115200 on Windows
-
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -60,6 +51,14 @@ constexpr int kHeartbeatTimeoutMs = 1000;  // SYS-022: link lost after 1 s of si
 
 } // namespace rpm::app
 
+/**
+ * @brief main entry point. Opens the Mega's serial port, waits for the first heartbeat (the Mega resets
+ * when the port opens), then prints every heartbeat with the gateway's own
+ * timestamp and warns about lost or repeated ones. Ctrl-C prints a summary.
+ *
+ * Usage: rpm_gateway [device] [baud]
+ * defaults: /dev/mega 115200 on Linux, COM3 115200 on Windows
+ */
 int main(int argc, char** argv)
 {
     const std::string device = argc > 1 ? argv[1] : rpm::app::kDefaultDevice;
@@ -88,7 +87,7 @@ int main(int argc, char** argv)
 
             for (const auto& line :
                  assembler.feed(std::string_view(reinterpret_cast<const char*>(buf.data()), n))) {
-                const auto hb = rpm::parse_heartbeat(line);
+                const auto hb = rpm::parseHeartbeat(line);
                 if (!hb) {
                     // SYS-023: ignore anything before the first valid heartbeat.
                     if (link_up) {

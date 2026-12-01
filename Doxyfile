@@ -18,6 +18,7 @@ CREATE_SUBDIRS         = NO
 #---------------------------------------------------------------------------
 INPUT                  = README.md \
                          docs/GETTING_STARTED.md \
+                         docs/VSCODE_SETUP.md \
                          protocol \
                          gateway/src \
                          gateway/tests \

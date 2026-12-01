@@ -4,7 +4,6 @@
 
 namespace rpm {
 
-/// File-local helpers (a named namespace keeps Doxygen's call graphs correct).
 namespace detail {
 
 /**
@@ -15,7 +14,7 @@ namespace detail {
  * @par Example
  * @code
  * std::string_view rest = "seq=42 uptime_ms=4200";
- * take_field(rest, "seq", out);  // true, out == 42, rest == "uptime_ms=4200"
+ * takeField(rest, "seq", out);  // true, out == 42, rest == "uptime_ms=4200"
  * @endcode
  *
  * @param[in,out] rest  Remaining line; advanced past the field on success.
@@ -23,7 +22,7 @@ namespace detail {
  * @param[out]    out   Parsed value; written only on success.
  * @return true if the field was parsed, false if it is malformed.
  */
-bool take_field(std::string_view& rest, std::string_view key, std::uint32_t& out)
+bool takeField(std::string_view& rest, std::string_view key, std::uint32_t& out)
 {
     if (!rest.starts_with(key) || rest.size() <= key.size() || rest[key.size()] != '=') {
         return false;
@@ -48,7 +47,7 @@ bool take_field(std::string_view& rest, std::string_view key, std::uint32_t& out
 
 } // namespace detail
 
-std::optional<Heartbeat> parse_heartbeat(std::string_view line)
+std::optional<Heartbeat> parseHeartbeat(std::string_view line)
 {
     constexpr std::string_view prefix = "HB ";
     if (!line.starts_with(prefix)) {
@@ -57,9 +56,7 @@ std::optional<Heartbeat> parse_heartbeat(std::string_view line)
     line.remove_prefix(prefix.size());
 
     Heartbeat hb;
-    if (!detail::take_field(line, "seq", hb.seq) ||
-        !detail::take_field(line, "uptime_ms", hb.uptime_ms) ||
-        !detail::take_field(line, "drop", hb.tx_dropped) || !line.empty()) {
+    if (!detail::takeField(line, "seq", hb.seq) || !detail::takeField(line, "uptime_ms", hb.uptime_ms) || !detail::takeField(line, "drop", hb.tx_dropped) || !line.empty()) {
         return std::nullopt;
     }
     return hb;
@@ -119,7 +116,7 @@ SequenceTracker::Event SequenceTracker::update(std::uint32_t seq)
         last_ = seq;
         return Event::Gap;
     }
-    return Event::Duplicate;  // keep last_: an old frame must not rewind the tracker
+    return Event::Duplicate;
 }
 
 } // namespace rpm

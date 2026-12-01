@@ -3,11 +3,16 @@
 
 #include <stdint.h>
 
-/* 1 kHz system tick from Timer1 in CTC mode.
- * Timer1 is reserved for timing: later phases sample the waveforms from this ISR. */
+/**
+ * @brief Initializes the tick timer to generate interrupts at 1 kHz.
+ */
 void tick_init(void);
 
-/* Milliseconds since tick_init(). Safe to call from the main loop. */
+/**
+ * @brief Returns the number of milliseconds since tick_init() was called.
+ * 
+ * @return Number of milliseconds since tick_init() was called.
+ */
 uint32_t tick_ms(void);
 
 #endif

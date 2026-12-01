@@ -425,7 +425,7 @@ header (or on the definition, for helpers that exist only in a `.cpp` file):
  */
 ```
 
-A complete example is `take_field()` in `gateway/src/heartbeat.cpp`.
+A complete example is `takeField()` in `gateway/src/heartbeat.cpp`.
 
 Helpers used by only one `.cpp` file go in `namespace rpm::detail`, not in an
 anonymous namespace: Doxygen gets the call graphs of anonymous-namespace
@@ -439,6 +439,8 @@ functions wrong.
   refers back to these IDs.
 - `README.md`: the short version of this guide.
 - `build-docs/html/index.html`: the generated code documentation (section 6).
+- `docs/VSCODE_SETUP.md`: set up VS Code to read and edit the firmware and the
+  gateway in one window, with working IntelliSense for both.
 
 Phase 1 replaces the text heartbeat with binary frames from `protocol/` and
 adds the patient simulator scenarios.

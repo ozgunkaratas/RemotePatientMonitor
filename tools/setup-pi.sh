@@ -9,7 +9,7 @@ sudo apt-get update
 sudo apt-get install -y \
     build-essential cmake git pkg-config \
     gcc-avr avr-libc avrdude \
-    picocom pipx gdb
+    picocom pipx gdb tmux
 
 echo "==> Installing Conan 2"
 pipx ensurepath

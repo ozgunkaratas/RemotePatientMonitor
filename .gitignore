@@ -67,3 +67,11 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Sourcetrail index (generated; the project file rpm.srctrlprj stays tracked)
+*.srctrldb
+*.srctrldb_tmp
+*.srctrlbm
+
+# Conan-generated CMake presets (machine-specific paths)
+CMakeUserPresets.json

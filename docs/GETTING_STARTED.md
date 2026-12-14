@@ -258,6 +258,9 @@ Desktop PC ── network ── Raspberry Pi 3 ── USB A-B cable ── Ardu
    If the name is not found, look up the Pi's IP address in your router and
    use `ssh <user>@<ip>`.
 
+   Using **Raspberry Pi Connect** instead? Open the Pi's remote shell at
+   connect.raspberrypi.com; every command in this guide works there too.
+
 ### 4.3 Put the repository on the Pi
 
 Either clone it, if it is on a git server:
@@ -282,7 +285,7 @@ chmod +x tools/setup-pi.sh
 ./tools/setup-pi.sh
 ```
 
-This installs the compilers, avrdude, picocom and Conan, sets C++20 in the
+This installs the compilers, avrdude, picocom, tmux and Conan, sets C++20 in the
 Conan profile, adds you to the `dialout` group (serial port access) and
 installs a rule that names the Mega `/dev/mega`.
 
@@ -312,7 +315,12 @@ The Mega's on-board LED (next to pin 13, marked **L**) now blinks once per secon
 
 ### 4.6 Build and run the gateway
 
+Run the gateway inside `tmux`, a terminal session that keeps running on the Pi
+when you close the SSH or Raspberry Pi Connect window. Without it, closing the
+window stops the gateway.
+
 ```bash
+tmux new -s rpm                  # start a session called "rpm"
 cd ~/RemotePatientMonitor/gateway
 conan build .
 ./build/Release_Linux/rpm_gateway
@@ -331,8 +339,14 @@ The default port is `/dev/mega`. Expected:
 
 ### 4.7 Phase 0 check
 
-Let the gateway run for **one hour**, then press Ctrl-C. The phase 0 gate is
-passed when the summary shows `lost=0 resets=0`:
+Let the gateway run for **one hour**:
+
+1. Detach from the session with **Ctrl-B, then D**. The gateway keeps running,
+   and you can close the window.
+2. After an hour, log in again and reattach with `tmux attach -t rpm`.
+3. Press **Ctrl-C** to stop the gateway, then `exit` to close the session.
+
+The phase 0 gate is passed when the summary shows `lost=0 resets=0`:
 
 ```
 [rpm_gateway] summary after 3600.2 s: received=36000 lost=0 resets=0
@@ -345,6 +359,8 @@ To watch the raw serial data instead, stop the gateway and run
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
+| `avrdude: timeout communicating with programmer`, although `/dev/mega` exists | A charge-only USB cable (power but no data lines), or a faulty USB chip on the board | Try another cable first. If it persists, see whether the board receives data at all: jumper RESET to GND and pin 0 to pin 1, open `picocom -b 115200 /dev/mega` and type; no echo means the board's USB chip is faulty |
+| The gateway stops when you close the SSH or Connect window | It ran in the window's own shell | Run it inside `tmux` (step 4.6) |
 | `/dev/mega` does not exist | Clone board with a CH340 USB chip, or the udev rule is missing | Use `/dev/ttyACM0` or `/dev/ttyUSB0` directly; for clones, uncomment the CH340 line in `tools/udev/99-rpm-mega.rules` and run `setup-pi.sh` again |
 | `Permission denied` opening the port | The `dialout` group change has not applied yet | Log out and back in; check with `groups` |
 | `avrdude: stk500v2_ReceiveMessage(): timeout` | Another program holds the port, or the wrong port | Close the gateway and picocom first; check `make flash PORT=/dev/ttyACM0` |
